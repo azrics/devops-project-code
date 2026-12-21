@@ -1,34 +1,67 @@
 #!/bin/bash
 
-DOMAIN1=devops.nexverselearning.com
-DOMAIN2=lab.nexverselearning.com
+if [[ $1 != install && $1 != destroy ]]; then
+    echo "Usage: $0 <install|destroy> <domain1> <domain2>"
+    exit 1
+fi
 
-# git clone https://github.com/devops-project-code.git /home/ubuntu/devops-project-code
+case $1 in
+    install)
 
-mkdir -p /var/www/$DOMAIN1
-mkdir -p /var/www/$DOMAIN2
+        if [[ $# -ne 3 ]]; then
+            echo "Usage: $0 <install> <domain1> <domain2>"
+            exit 1
+        fi
 
-mkdir -p /etc/nginx/main.d
+        echo "Installing Nginx configuration for $2 and $3"
 
-ln -s /home/ubuntu/devops-project-code/services/nginx/conf.d/http.conf /etc/nginx/conf.d/http.conf
-ln -s /home/ubuntu/devops-project-code/services/nginx/main.d/main.conf /etc/nginx/main.d/main.conf
-ln -s /home/ubuntu/devops-project-code/services/nginx/sites-available/nexverse.conf /etc/nginx/sites-available/nexverse.conf
+        DOMAIN1=$2
+        DOMAIN2=$3
 
-# Add the Include directive to the main nginx.conf file
-# if ! grep -q "include /etc/nginx/main.d/*.conf;" /etc/nginx/nginx.conf; then
-#     echo "include /etc/nginx/main.d/*.conf;" >> /etc/nginx/nginx.conf
-# fi
+        # git clone https://github.com/devops-project-code.git /home/ubuntu/devops-project-code
 
-ln -s /home/ubuntu/devops-project-code/services/nginx/static/$DOMAIN1 /var/www/$DOMAIN1
-ln -s /home/ubuntu/devops-project-code/services/nginx/static/$DOMAIN2 /var/www/$DOMAIN2
+        sudo mkdir -p /etc/nginx/main.d && echo "Directory /etc/nginx/main.d created successfully." || echo "Failed to create directory /etc/nginx/main.d."
 
-ln -s /etc/nginx/sites-available/nexverse.conf /etc/nginx/sites-enabled/nexverse.conf
+        sudo ln -s /home/ubuntu/devops-project-code/services/nginx/conf.d/http.conf /etc/nginx/conf.d/http.conf
+        sudo ln -s /home/ubuntu/devops-project-code/services/nginx/main.d/main.conf /etc/nginx/main.d/main.conf
+        sudo ln -s /home/ubuntu/devops-project-code/services/nginx/sites-available/server.conf /etc/nginx/sites-available/server.conf
 
-chmod o+x /home/ubuntu 
+        # Add the Include directive to the main nginx.conf file
+        # if ! grep -q "include /etc/nginx/main.d/*.conf;" /etc/nginx/nginx.conf; then
+        #     echo "include /etc/nginx/main.d/*.conf;" >> /etc/nginx/nginx.conf
+        # fi
 
-sudo systemctl reload nginx
-sudo systemctl status nginx
+        sudo ln -sfn /home/ubuntu/devops-project-code/services/nginx/static/site1 /var/www/$DOMAIN1 && ls -l /var/www/$DOMAIN1  
+        sudo ln -sfn /home/ubuntu/devops-project-code/services/nginx/static/site2 /var/www/$DOMAIN2 && ls -l /var/www/$DOMAIN2
 
-# Testing
-curl -I http://$DOMAIN1
-curl -I http://$DOMAIN2
+        sudo ln -s /etc/nginx/sites-available/server.conf /etc/nginx/sites-enabled/server.conf
+
+        sudo chmod o+x /home/ubuntu 
+
+        sudo systemctl reload nginx
+
+        # Testing
+        curl -I http://$DOMAIN1
+        curl -I http://$DOMAIN2
+        ;;
+    destroy)
+        if [[ $# -ne 3 ]]; then
+            echo "Usage: $0 <destroy> <domain1> <domain2>"
+            exit 1
+        fi
+        
+        echo "Destroying Nginx configuration for both sites"
+
+        sudo rm -f /etc/nginx/conf.d/http.conf
+        sudo rm -f /etc/nginx/main.d/main.conf
+        sudo rm -f /etc/nginx/sites-enabled/server.conf
+        sudo rm -rf /var/www/$2
+        sudo rm -rf /var/www/$3
+        sudo rm -f /etc/nginx/sites-available/server.conf
+        sudo rm -rf /etc/nginx/main.d
+        ;;
+    *)
+        echo "Invalid action: $1. Use 'install' or 'destroy'."
+        exit 1
+        ;;
+esac
