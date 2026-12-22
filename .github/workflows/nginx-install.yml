@@ -9,8 +9,28 @@ jobs: # paraelly run.
         run: sudo apt-get update 
       - name: nginx Installation
         run: sudo apt-get install nginx
-      - name: Start nginx
-        run: sudo systemctl status nginx
+      - name: Configure Nginx vhost on port 81
+        run: |
+          sudo tee /etc/nginx/sites-available/app-port-81 > /dev/null << 'EOF'
+          server {
+              listen 81;
+              listen [::]:81;
+
+              server_name _;
+              root /var/www/html;
+              index index.html index.htm index.php;
+
+              location / {
+                  try_files $uri $uri/ =404;
+              }
+          }
+          EOF
+
+          sudo rm -f /etc/nginx/sites-enabled/default
+          sudo ln -sf /etc/nginx/sites-available/app-port-81 /etc/nginx/sites-enabled/
+          sudo nginx -t
+          sudo systemctl reload nginx
+
   second-job:
     runs-on: ubuntu-latest
     steps:
