@@ -1,0 +1,21 @@
+on: push
+name: Nginx Installation
+jobs: # paraelly run. 
+  my-test-job-on-ubuntu:
+    name: This is my first job
+    runs-on: ubuntu-latest # host machine. platform code runnner. destination. our servers. deployemnt 
+    steps: 
+      - name: Update apt
+        run: sudo apt-get update 
+      - name: nginx Installation
+        run: sudo apt-get install nginx
+      - name: Start nginx
+        run: sudo systemctl status nginx
+  second-job:
+    runs-on: ubuntu-latest
+    steps:
+      - name: test run
+        id: test-echo
+        run: echo "hello world"
+
+    
