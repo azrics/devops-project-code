@@ -25,5 +25,6 @@ jobs: # paraelly run.
       - name: test run
         id: test-echo
         run: env
+      - run: echo ${NX_RUNNER}
 
     
