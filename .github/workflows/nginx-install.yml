@@ -8,7 +8,7 @@ jobs: # paraelly run.
       - name: Update apt
         run: sudo apt-get update 
       - name: nginx Installation
-        run: sudo apt-get install nginx
+        run: sudo apt-get install nginx -y
       - name: Install and start PostgreSQL
         run: |
           sudo apt-get update
@@ -17,9 +17,10 @@ jobs: # paraelly run.
           sudo systemctl enable postgresql
           sudo -u postgres psql -c "ALTER USER postgres WITH PASSWORD 'postgres';"
           sudo -u postgres createdb testdb
+      - run: env
 
   second-job:
-    runs-on: ubuntu-latest
+    runs-on: nxl-1
     steps:
       - name: test run
         id: test-echo
