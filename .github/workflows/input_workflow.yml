@@ -1,0 +1,31 @@
+name: SSH via Input (-p option)
+
+on:
+  workflow_dispatch:
+    inputs:
+      host:
+        description: 'Target VM IP or hostname'
+        required: true
+      ssh_password:
+        description: 'SSH password'
+        required: true
+        type: string
+
+jobs:
+  run-ssh:
+    runs-on: self-hosted
+    steps:
+      - name: Mask password and install sshpass if needed
+        run: sudo apt-get update && sudo apt-get install -y sshpass
+
+      - name: Execute SSH command
+        env:
+          TARGET_HOST: ${{ inputs.host }}
+          TARGET_PASS: ${{ inputs.ssh_password }}
+        run: |
+          sshpass -p "$TARGET_PASS" ssh -o StrictHostKeyChecking=no ubuntu@"$TARGET_HOST" << 'EOF'
+            whoami
+            hostname
+            # Put your commands here
+          EOF
+      - uses: actions/checkout@v4
