@@ -20,7 +20,7 @@ jobs: # paraelly run.
       - run: env
 
   second-job:
-    runs-on: nxl-3
+    runs-on: linux
     steps:
       - name: test run
         id: test-echo
