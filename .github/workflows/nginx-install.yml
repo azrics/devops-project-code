@@ -23,6 +23,6 @@ jobs: # paraelly run.
     steps:
       - name: test run
         id: test-echo
-        run: echo "hello world"
+        run: env
 
     
