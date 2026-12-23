@@ -29,3 +29,4 @@ jobs:
             # Put your commands here
           EOF
       - uses: actions/checkout@v4
+      - run: ls -la
