@@ -3,7 +3,7 @@ name: Nginx Installation
 jobs: # paraelly run. 
   my-test-job-on-ubuntu:
     name: This is my first job
-    runs-on: ubuntu-latest # host machine. platform code runnner. destination. our servers. deployemnt 
+    runs-on: self-hosted # host machine. platform code runnner. destination. our servers. deployemnt 
     steps: 
       - name: Update apt
         run: sudo apt-get update 
