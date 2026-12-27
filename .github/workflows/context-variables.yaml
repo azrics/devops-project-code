@@ -1,0 +1,73 @@
+name: Contexts & Security Showcase
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+# 1. ENV CONTEXT: Defined globally for the entire workflow
+env:
+  APP_NAME: "payment-service"
+
+jobs:
+  # ==========================================
+  # JOB 1: Build & Prepare Metadata
+  # ==========================================
+  prepare-build:
+    runs-on: ubuntu-latest
+    
+    # Exposes outputs from this job to downstream jobs (used by the 'needs' context)
+    outputs:
+      build_tag: ${{ steps.generate_tag.outputs.tag }}
+
+    steps:
+      - name: Generate build tag and inspect contexts
+        id: generate_tag
+        # Safely map untrusted GitHub contexts to environment variables first
+        env:
+          # 2. GITHUB CONTEXT (Untrusted user input - NEVER put directly in 'run:')
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_AUTHOR: ${{ github.actor }}
+          # 3. VARS CONTEXT (Repository configuration variable)
+          DEPLOY_REGION: ${{ vars.AWS_REGION }}
+          # 4. RUNNER CONTEXT (OS and architecture info)
+          MACHINE_OS: ${{ runner.os }}
+        run: |
+          # Inside 'run:', read everything via shell syntax ($VAR) to prevent script injection
+          echo "Building $APP_NAME on $MACHINE_OS"
+          echo "Triggered by $PR_AUTHOR with PR: $PR_TITLE"
+          echo "Target region: ${DEPLOY_REGION:-us-east-1}"
+          
+          # Set a step output for later steps and jobs
+          TAG="v1.0-${GITHUB_RUN_NUMBER}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Verify previous step status
+        # 5. STEPS CONTEXT: Access outputs and outcomes from earlier steps in the same job
+        if: ${{ steps.generate_tag.outcome == 'success' }}
+        env:
+          CREATED_TAG: ${{ steps.generate_tag.outputs.tag }}
+        run: |
+          echo "Successfully verified generated tag: $CREATED_TAG"
+
+  # ==========================================
+  # JOB 2: Deploy (Depends on Job 1)
+  # ==========================================
+  deploy-service:
+    needs: prepare-build
+    runs-on: ubuntu-latest
+    
+    # 6. ENV & VARS CONTEXTS inside a YAML 'if:' condition (evaluated before runner starts)
+    if: ${{ vars.ENABLE_AUTO_DEPLOY == 'true' }}
+
+    steps:
+      - name: Deploy build artifact
+        env:
+          # 7. NEEDS CONTEXT: Pull output from the 'prepare-build' job
+          RELEASE_TAG: ${{ needs.prepare-build.outputs.build_tag }}
+          # 8. SECRETS CONTEXT: Encrypted credential injected securely as an env var
+          DEPLOY_TOKEN: ${{ secrets.CLOUD_DEPLOY_TOKEN }}
+        run: |
+          echo "Deploying $APP_NAME version $RELEASE_TAG..."
+          # Simulated deployment command using the masked secret
+          # ./deploy.sh --tag "$RELEASE_TAG" --token "$DEPLOY_TOKEN"
+          echo "Deployment complete!"
