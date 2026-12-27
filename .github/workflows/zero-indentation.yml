@@ -1,4 +1,4 @@
-name: SSH via Input (-p option)
+name: Zero Indentation Workflow
 
 on:
   workflow_dispatch:
