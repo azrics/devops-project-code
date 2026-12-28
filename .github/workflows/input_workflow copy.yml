@@ -43,3 +43,4 @@ jobs:
       VAR_NAME: "this is a test variable"
     steps:
       - run: echo "$VAR_NAME"
+      - run: echo ${{ env.VAR_NAME }}
