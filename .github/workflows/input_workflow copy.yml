@@ -10,6 +10,8 @@ on:
         description: 'SSH password'
         required: true
         type: string
+env:
+  VAR_NAME: "this is a test variable"
 
 jobs:
   run-ssh:
@@ -33,3 +35,9 @@ jobs:
       - run: ls -la
       - run: echo "$GITHUB_OUTPUT"
       - run: cat `echo $GITHUB_OUTPUT`
+      - run: echo "$VAR_NAME"
+  
+  test-var:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "$VAR_NAME"
