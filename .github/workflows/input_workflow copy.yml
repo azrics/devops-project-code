@@ -18,16 +18,16 @@ jobs:
       - name: Mask password and install sshpass if needed
         run: sudo apt-get update && sudo apt-get install -y sshpass
 
-      # - name: Execute SSH command
-      #   env:
-      #     TARGET_HOST: ${{ inputs.host }}
-      #     TARGET_PASS: ${{ inputs.ssh_password }}
-      #   run: |
-      #     sshpass -p "$TARGET_PASS" ssh -o StrictHostKeyChecking=no ubuntu@"$TARGET_HOST" << 'EOF'
-      #       whoami
-      #       hostname
-      #       # Put your commands here
-      #     EOF
+      - name: Execute SSH command
+        env:
+          TARGET_HOST: ${{ inputs.host }}
+          TARGET_PASS: ${{ inputs.ssh_password }}
+        run: |
+          sshpass -p "$TARGET_PASS" ssh -o StrictHostKeyChecking=no ubuntu@"$TARGET_HOST" << 'EOF'
+            whoami
+            hostname
+            pwd
+          EOF
       - run: git clone https://github.com/azrics/devops-project-code.git
       # - uses: actions/checkout@v4
       - run: ls -la
