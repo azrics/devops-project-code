@@ -45,4 +45,4 @@ jobs:
       - run: echo "$VAR_NAME"
       - run: echo ${{ env.VAR_NAME }}
       - run: echo ${{ secrets.PASSWORD }}
-      - run: echo ${{ var.STAGE }}
+      - run: echo ${{ vars.STAGE }}
