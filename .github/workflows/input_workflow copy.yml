@@ -10,12 +10,12 @@ on:
         description: 'SSH password'
         required: true
         type: string
-env:
-  VAR_NAME: "this is a test variable"
 
 jobs:
   run-ssh:
     runs-on: ubuntu-latest
+    env:
+      VAR_NAME: "this is a test variable"
     steps:
       - name: Mask password and install sshpass if needed
         run: sudo apt-get update && sudo apt-get install -y sshpass
