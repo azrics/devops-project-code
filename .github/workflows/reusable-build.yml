@@ -1,0 +1,25 @@
+name: Reusable Build Template
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+    outputs:
+      image_tag:
+        description: "The built Docker tag"
+        value: ${{ jobs.build.outputs.tag }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.set_tag.outputs.tag }}
+    steps:
+      - id: set_tag
+        env:
+          TARGET_ENV: ${{ inputs.environment }}
+        run: |
+          echo "Building for $TARGET_ENV"
+          echo "tag=v1.2.3-$TARGET_ENV" >> "$GITHUB_OUTPUT"

@@ -1,33 +1,46 @@
-name: Zero Indentation Workflow
+# 1. NAME: Static name of the workflow in the Actions sidebar
+name: Production Build & Deploy
 
+# 2. RUN-NAME: Dynamic title for each specific run in the UI
+run-name: Deploy by @${{ github.actor }} on ${{ github.ref_name }}
+
+# 3. ON: Events that trigger this workflow
 on:
-  workflow_dispatch:
-    inputs:
-      host:
-        description: 'Target VM IP or hostname'
-        required: true
-      ssh_password:
-        description: 'SSH password'
-        required: true
-        type: string
+  push:
+    branches: [main]
+  workflow_dispatch: # Allows manual trigger button in GitHub UI
 
+# 4. PERMISSIONS: Lock down GITHUB_TOKEN to least-privilege access
+permissions:
+  contents: read
+  deployments: write
+
+# 5. ENV: Global environment variables available everywhere in this file
+env:
+  NODE_ENV: production
+  APP_REGION: eu-north-1
+
+# 6. DEFAULTS: Set default shell and folder so you don't repeat them in every step
+defaults:
+  run:
+    shell: bash
+    working-directory: ./app
+
+# 7. CONCURRENCY: Ensure only one deploy runs at a time per branch (cancels older runs)
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+# 8. JOBS: The actual work to execute
 jobs:
-  run-ssh:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Mask password and install sshpass if needed
-        run: sudo apt-get update && sudo apt-get install -y sshpass
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      # - name: Execute SSH command
-      #   env:
-      #     TARGET_HOST: ${{ inputs.host }}
-      #     TARGET_PASS: ${{ inputs.ssh_password }}
-      #   run: |
-      #     sshpass -p "$TARGET_PASS" ssh -o StrictHostKeyChecking=no ubuntu@"$TARGET_HOST" << 'EOF'
-      #       whoami
-      #       hostname
-      #       # Put your commands here
-      #     EOF
-      - run: git clone https://github.com/azrics/devops-project-code.git
-      # - uses: actions/checkout@v4
-      - run: ls -la
+      - name: Run build script
+        # Automatically runs using 'bash' inside './app' thanks to 'defaults:'
+        run: |
+          echo "Building for $NODE_ENV in $APP_REGION"
+          npm ci && npm run build
