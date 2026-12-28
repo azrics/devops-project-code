@@ -39,5 +39,7 @@ jobs:
   
   test-var:
     runs-on: ubuntu-latest
+    env:
+      VAR_NAME: "this is a test variable"
     steps:
       - run: echo "$VAR_NAME"
